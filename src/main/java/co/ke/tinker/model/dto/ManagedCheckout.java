@@ -2,6 +2,7 @@ package co.ke.tinker.model.dto;
 
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Exact integer minor-unit prices for managed recurring billing. */
@@ -17,6 +18,7 @@ public final class ManagedCheckout {
     private final String idempotencyKey;
     private final int trialDays;
     private final Instant trialEnd;
+    private final List<String> entitlements;
 
     public ManagedCheckout(String externalCustomerId, String email, String name, String currency, long unitAmount, int quantity, String interval, String returnUrl, String idempotencyKey) {
         this(externalCustomerId, email, name, currency, unitAmount, quantity, interval, returnUrl, idempotencyKey, 0);
@@ -27,6 +29,10 @@ public final class ManagedCheckout {
     }
 
     public ManagedCheckout(String externalCustomerId, String email, String name, String currency, long unitAmount, int quantity, String interval, String returnUrl, String idempotencyKey, int trialDays, Instant trialEnd) {
+        this(externalCustomerId, email, name, currency, unitAmount, quantity, interval, returnUrl, idempotencyKey, trialDays, trialEnd, null);
+    }
+
+    public ManagedCheckout(String externalCustomerId, String email, String name, String currency, long unitAmount, int quantity, String interval, String returnUrl, String idempotencyKey, int trialDays, Instant trialEnd, List<String> entitlements) {
         this.externalCustomerId = externalCustomerId;
         this.email = email;
         this.name = name;
@@ -38,6 +44,7 @@ public final class ManagedCheckout {
         this.idempotencyKey = idempotencyKey;
         this.trialDays = trialDays;
         this.trialEnd = trialEnd;
+        this.entitlements = entitlements;
     }
 
     public Map<String, Object> toMap() {
@@ -56,6 +63,9 @@ public final class ManagedCheckout {
         }
         if (trialEnd != null) {
             body.put("trial_end", trialEnd.getEpochSecond());
+        }
+        if (entitlements != null && !entitlements.isEmpty()) {
+            body.put("entitlements", entitlements);
         }
         return body;
     }

@@ -81,11 +81,11 @@ public class SubscriptionManager extends BaseManager {
     }
 
     public Map<String, Object> cancel(String subscriptionId) {
-        return request("POST", Endpoints.SUBSCRIPTION_BASE_PATH + "/" + subscriptionId + "/cancel", null);
+        return request("POST", Endpoints.SUBSCRIPTION_BASE_PATH + "/" + escapePath(subscriptionId) + "/cancel", null);
     }
 
     public Map<String, Object> uncancel(String subscriptionId) {
-        return request("POST", Endpoints.SUBSCRIPTION_BASE_PATH + "/" + subscriptionId + "/uncancel", null);
+        return request("POST", Endpoints.SUBSCRIPTION_BASE_PATH + "/" + escapePath(subscriptionId) + "/uncancel", null);
     }
 
     public Map<String, Object> listRenewalPrompts(String subscriptionId, Integer page, Integer pageSize) {

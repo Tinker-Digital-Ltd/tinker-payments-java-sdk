@@ -8,6 +8,7 @@ import co.ke.tinker.model.lifecycle.Payout;
 import co.ke.tinker.model.lifecycle.Refund;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import co.ke.tinker.webhook.dto.CustomerEventDataDto;
+import co.ke.tinker.webhook.dto.DisputeEventDataDto;
 import co.ke.tinker.webhook.dto.EntitlementEventDataDto;
 import co.ke.tinker.webhook.dto.InvoiceEventDataDto;
 import co.ke.tinker.webhook.dto.OnboardingEventDataDto;
@@ -88,6 +89,14 @@ public class WebhookEvent {
         return "customer".equals(source);
     }
 
+    public boolean isDisputeEvent() {
+        return "dispute".equals(source);
+    }
+
+    public DisputeEventDataDto getDisputeData() {
+        return data instanceof DisputeEventDataDto ? (DisputeEventDataDto) data : null;
+    }
+
     public boolean isEntitlementEvent() {
         return "entitlement".equals(source) || isPurchaseCompletedEvent();
     }
@@ -154,6 +163,8 @@ public class WebhookEvent {
                 return new SubscriptionEventDataDto(data);
             case "customer":
                 return new CustomerEventDataDto(data);
+            case "dispute":
+                return new DisputeEventDataDto(data);
             case "entitlement":
                 return new EntitlementEventDataDto(data);
             case "invoice":

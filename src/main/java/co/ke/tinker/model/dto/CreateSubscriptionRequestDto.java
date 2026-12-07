@@ -10,6 +10,7 @@ public class CreateSubscriptionRequestDto {
     private final String paymentMethodId;
     private final String billingPeriod;
     private final String country;
+    private final String returnUrl;
 
     public CreateSubscriptionRequestDto(String planId, String gateway, SubscriptionCustomerDto customer) {
         this(planId, gateway, customer, null, null);
@@ -20,12 +21,17 @@ public class CreateSubscriptionRequestDto {
     }
 
     public CreateSubscriptionRequestDto(String planId, String gateway, SubscriptionCustomerDto customer, String paymentMethodId, String billingPeriod, String country) {
+        this(planId, gateway, customer, paymentMethodId, billingPeriod, country, null);
+    }
+
+    public CreateSubscriptionRequestDto(String planId, String gateway, SubscriptionCustomerDto customer, String paymentMethodId, String billingPeriod, String country, String returnUrl) {
         this.planId = planId;
         this.gateway = gateway;
         this.customer = customer;
         this.paymentMethodId = paymentMethodId;
         this.billingPeriod = billingPeriod;
         this.country = country;
+        this.returnUrl = returnUrl;
     }
 
     public Map<String, Object> toMap() {
@@ -41,6 +47,9 @@ public class CreateSubscriptionRequestDto {
         }
         if (country != null) {
             payload.put("country", country);
+        }
+        if (returnUrl != null) {
+            payload.put("return_url", returnUrl);
         }
         return payload;
     }

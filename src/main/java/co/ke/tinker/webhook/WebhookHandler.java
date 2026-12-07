@@ -3,10 +3,15 @@ package co.ke.tinker.webhook;
 import co.ke.tinker.exception.InvalidPayloadException;
 import co.ke.tinker.exception.WebhookException;
 import co.ke.tinker.model.Transaction;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -20,6 +25,21 @@ public class WebhookHandler {
     public WebhookHandler() {
         this.objectMapper = new ObjectMapper();
     }
+
+    private static final ObjectMapper SIGNING_MAPPER = new ObjectMapper().registerModule(new SimpleModule().addSerializer(Double.class, new JsonSerializer<Double>() {
+        @Override
+        public void serialize(Double value, JsonGenerator generator, SerializerProvider provider) throws java.io.IOException {
+            BigDecimal number = new BigDecimal(Double.toString(value)).stripTrailingZeros();
+            int exponent = number.precision() - number.scale() - 1;
+            if (number.signum() == 0 || (exponent >= -6 && exponent < 21)) {
+                generator.writeNumber(number.toPlainString());
+                return;
+            }
+            String digits = number.unscaledValue().abs().toString();
+            String mantissa = (number.signum() < 0 ? "-" : "") + digits.charAt(0) + (digits.length() > 1 ? "." + digits.substring(1) : "");
+            generator.writeNumber(mantissa + "e" + (exponent < 0 ? "-" : "+") + Math.abs(exponent));
+        }
+    }));
 
     public WebhookEvent handle(String payload) {
         Map<String, Object> data;
@@ -81,7 +101,7 @@ public class WebhookHandler {
             payloadWithoutSecurity.put("data", sortMaps(event.getRawData()));
             payloadWithoutSecurity.put("meta", sortMaps(event.getRawMeta()));
 
-            String encoded = objectMapper.writeValueAsString(payloadWithoutSecurity)
+            String encoded = SIGNING_MAPPER.writeValueAsString(payloadWithoutSecurity)
                 .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
                 .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
             String computed = "sha256=" + hmacSha256Hex(encoded, webhookSecret);

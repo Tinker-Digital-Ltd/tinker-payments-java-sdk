@@ -40,7 +40,8 @@ public class HttpClient {
 
     public HttpResponse post(String url, Map<String, String> headers, String body) {
         try {
-            RequestBody requestBody = body != null ? RequestBody.create(body, MediaType.parse("application/json")) : null;
+            String contentType = headers != null && headers.containsKey("Content-Type") ? headers.get("Content-Type") : "application/json";
+            RequestBody requestBody = body != null ? RequestBody.create(body, MediaType.parse(contentType)) : null;
             Request.Builder requestBuilder = new Request.Builder().url(url);
             applyHeaders(requestBuilder, headers);
 

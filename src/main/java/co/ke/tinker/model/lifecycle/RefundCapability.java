@@ -18,6 +18,8 @@ public final class RefundCapability {
     public Boolean reviewRequired;
     @JsonProperty("execution")
     public String execution;
+    @JsonProperty("partial_execution")
+    public String partialExecution;
     @JsonProperty("unavailable_reason")
     public String unavailableReason;
 
@@ -34,6 +36,8 @@ public final class RefundCapability {
     public Boolean getReviewRequired() { return reviewRequired; }
 
     public String getExecution() { return execution; }
+
+    public String getPartialExecution() { return partialExecution; }
 
     public String getUnavailableReason() { return unavailableReason; }
 }

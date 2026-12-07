@@ -16,9 +16,14 @@ public class PaymentEventDataDto {
     private final String country;
     private final String createdAt;
     private final String paidAt;
+    private final Double refundedAmount;
+    private final Map<String, Object> refund;
+    private final String subscriptionId;
+    private final String externalCustomerId;
 
+    @SuppressWarnings("unchecked")
     public PaymentEventDataDto(Map<String, Object> data) {
-        this.id = (String) data.get("id");
+        this.id = (String) (data.get("id") != null ? data.get("id") : data.get("payment_id"));
         this.statusValue = PaymentStatus.normalize((String) data.get("status"));
         this.status = PaymentStatus.fromString(statusValue);
         this.reference = (String) data.get("reference");
@@ -29,6 +34,10 @@ public class PaymentEventDataDto {
         this.country = (String) data.get("country");
         this.createdAt = (String) data.get("created_at");
         this.paidAt = (String) data.get("paid_at");
+        this.refundedAmount = data.get("refunded_amount") instanceof Number ? ((Number) data.get("refunded_amount")).doubleValue() : null;
+        this.refund = data.get("refund") instanceof Map ? (Map<String, Object>) data.get("refund") : null;
+        this.subscriptionId = (String) data.get("subscription_id");
+        this.externalCustomerId = (String) data.get("external_customer_id");
     }
 
     public Map<String, Object> toMap() {
@@ -44,6 +53,18 @@ public class PaymentEventDataDto {
         }
         result.put("created_at", createdAt);
         result.put("paid_at", paidAt);
+        if (refundedAmount != null) {
+            result.put("refunded_amount", refundedAmount);
+        }
+        if (refund != null) {
+            result.put("refund", refund);
+        }
+        if (subscriptionId != null) {
+            result.put("subscription_id", subscriptionId);
+        }
+        if (externalCustomerId != null) {
+            result.put("external_customer_id", externalCustomerId);
+        }
         return result;
     }
 
@@ -86,5 +107,20 @@ public class PaymentEventDataDto {
     public String getPaidAt() {
         return paidAt;
     }
-}
 
+    public Double getRefundedAmount() {
+        return refundedAmount;
+    }
+
+    public Map<String, Object> getRefund() {
+        return refund;
+    }
+
+    public String getSubscriptionId() {
+        return subscriptionId;
+    }
+
+    public String getExternalCustomerId() {
+        return externalCustomerId;
+    }
+}

@@ -14,8 +14,12 @@ public class TransactionManager extends BaseManager {
     }
 
     public Transaction initiate(InitiatePaymentRequestDto request) {
+        return initiate(request, null);
+    }
+
+    public Transaction initiate(InitiatePaymentRequestDto request, String key) {
         Map<String, Object> payload = request.toMap();
-        Map<String, Object> response = request("POST", Endpoints.PAYMENT_INITIATE_PATH, payload);
+        Map<String, Object> response = key == null ? request("POST", Endpoints.PAYMENT_INITIATE_PATH, payload) : request("POST", Endpoints.PAYMENT_INITIATE_PATH, payload, LifecycleCodec.headers(key));
         return new Transaction(response);
     }
 
