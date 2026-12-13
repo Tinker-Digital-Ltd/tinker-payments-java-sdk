@@ -22,6 +22,10 @@ public class InitiatePaymentRequestDto {
     private final String externalCustomerId;
     private final String presentedOfferingId;
 
+    public InitiatePaymentRequestDto(Double amount, String currency, String merchantReference, String returnUrl) {
+        this(amount, currency, (String) null, merchantReference, returnUrl);
+    }
+
     public InitiatePaymentRequestDto(Double amount, String currency, String gateway, String merchantReference, String returnUrl) {
         this(amount, currency, gateway, merchantReference, returnUrl, null, null, null, null, null);
     }
@@ -78,10 +82,12 @@ public class InitiatePaymentRequestDto {
         Map<String, Object> payload = new HashMap<>();
         payload.put("amount", amount);
         payload.put("currency", currency);
-        payload.put("gateway", gateway);
         payload.put("merchantReference", merchantReference);
         payload.put("returnUrl", returnUrl);
 
+        if (gateway != null) {
+            payload.put("gateway", gateway);
+        }
         if (customerPhone != null) {
             payload.put("customerPhone", customerPhone);
         }

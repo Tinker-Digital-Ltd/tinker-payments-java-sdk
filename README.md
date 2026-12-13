@@ -36,7 +36,7 @@ var result = client.transactions().query(new QueryPaymentRequestDto(
     "TXN-abc123xyz", Gateway.MPESA));
 ```
 
-Any registered provider id works: pass a string, e.g. `new QueryPaymentRequestDto("TXN-abc123xyz", "futurepay")`; `Gateway` constants (including `PESAPAL`) stay available, and `getGateway()` and `getGatewayId()` return the raw id string (`getGateway()` returned a `Gateway`, or null for an unknown id, before). List providers with `client.transactions().capabilities("KES", "KE")` (both arguments optional). Payment statuses: `completed` is read as `success`; `PaymentStatus` has every status the API sends (`AUTHORISED`, `BLOCKED`, `REFUNDED`, `PARTIALLY_REFUNDED`, `EXPIRED` included); a status this SDK does not know is `PaymentStatus.UNKNOWN` and `getStatusValue()` returns it as sent. `REVERSED` is new.
+On initiate, `gateway` is optional: use `(amount, currency, merchantReference, returnUrl)` to let routing pick. Any registered provider id works: pass a string, e.g. `new QueryPaymentRequestDto("TXN-abc123xyz", "futurepay")`; `Gateway` constants (including `PESAPAL`) stay available, and `getGateway()` and `getGatewayId()` return the raw id string (`getGateway()` returned a `Gateway`, or null for an unknown id, before). List providers with `client.transactions().capabilities("KES", "KE")` (both arguments optional). Payment statuses: `completed` is read as `success`; `PaymentStatus` has every status the API sends (`AUTHORISED`, `BLOCKED`, `REFUNDED`, `PARTIALLY_REFUNDED`, `EXPIRED` included); a status this SDK does not know is `PaymentStatus.UNKNOWN` and `getStatusValue()` returns it as sent. `REVERSED` is new.
 
 Payments use currency units. Mpesa requires `customerPhone`; `returnUrl` is the browser destination, while webhooks are configured separately in the dashboard. Hosted providers can return an authorization URL through `payment.getInitiationData().getAuthorizationUrl()`; check for absent initiation data before redirecting.
 
@@ -276,7 +276,7 @@ var transaction = event.toTransaction(); // null for setup/lifecycle events
 
 Verify the signature before consuming fields or converting the event to a transaction; reuse the parsed event rather than reading the request body twice. Deduplicate by event ID. The SDK verifies HMAC-SHA256 over the envelope excluding `security`, using the server's field order, map ordering and escaping.
 
-After verification, acknowledge `setup.webhook_test` (`source: onboarding`) with HTTP 200, 202 or 204; it needs no payment lookup or fulfillment. The signed lifecycle events `refund.updated.v1`, `withdrawal.updated.v1` and `checkout.cancellation.updated.v1` carry `data.resource` with `source: payment`. Their typed resources never convert into payment transactions. Poll request IDs if delivery is delayed. `dispute.*` events (`source: dispute`) parse to `DisputeEventDataDto`. `initiate(request, key)` takes an optional idempotency key.
+After verification, acknowledge `setup.webhook_test` (`source: onboarding`) with HTTP 200, 202 or 204; it needs no payment lookup or fulfillment. The signed lifecycle events `refund.updated.v1`, `withdrawal.updated.v1` and `checkout.cancellation.updated.v1` carry `data.resource` with `source: payment`. Their typed resources never convert into payment transactions. Poll request IDs if delivery is delayed. `dispute.*` events (`source: dispute`) parse to `DisputeEventDataDto`; the amount is `getAmountMinor() / 10^getAmountExponent()`. `initiate(request, key)` takes an optional idempotency key.
 
 ## Errors and response metadata
 

@@ -1,5 +1,6 @@
 package co.ke.tinker.api;
 
+import co.ke.tinker.model.lifecycle.RefundCapability;
 import co.ke.tinker.Payments;
 import co.ke.tinker.model.dto.CreateSubscriptionRequestDto;
 import co.ke.tinker.model.dto.InitiatePaymentRequestDto;
@@ -108,14 +109,29 @@ class ParityTest {
     }
 
     @Test
+    void initiateOmitsAnUnsetGateway() {
+        client.transactions().initiate(new InitiatePaymentRequestDto(1.234, "KWD", "m1", "https://e.com"));
+        assertFalse(lastBody().containsKey("gateway"));
+        assertEquals(1.234, lastBody().get("amount"));
+    }
+
+    @Test
+    void refundCapabilityKeepsAmountDecimals() throws Exception {
+        RefundCapability capability = new ObjectMapper().readValue("{\"amount_decimals\":3,\"unavailable_reason\":\"collection_unposted\"}", RefundCapability.class);
+        assertEquals(3, capability.getAmountDecimals());
+        assertEquals("collection_unposted", capability.getUnavailableReason());
+    }
+
+    @Test
     void parsesDisputeWebhooks() {
         WebhookHandler handler = new WebhookHandler();
-        WebhookEvent opened = handler.handle("{\"id\":\"e\",\"type\":\"dispute.opened\",\"source\":\"dispute\",\"data\":{\"dispute_case_id\":\"d1\",\"occurred_at\":\"2026-12-07T10:00:00Z\",\"normalized_case_status\":\"open\",\"deadline_at\":null,\"amount_minor\":5000,\"currency\":\"KES\"}}");
+        WebhookEvent opened = handler.handle("{\"id\":\"e\",\"type\":\"dispute.opened\",\"source\":\"dispute\",\"data\":{\"dispute_case_id\":\"d1\",\"occurred_at\":\"2026-12-07T10:00:00Z\",\"normalized_case_status\":\"open\",\"deadline_at\":null,\"amount_minor\":5000,\"amount_exponent\":2,\"currency\":\"KES\"}}");
         assertTrue(opened.isDisputeEvent());
         DisputeEventDataDto dispute = opened.getDisputeData();
         assertEquals("d1", dispute.getDisputeCaseId());
         assertEquals("open", dispute.getNormalizedCaseStatus());
         assertEquals(5000L, dispute.getAmountMinor());
+        assertEquals(2, dispute.getAmountExponent());
         assertEquals("KES", dispute.getCurrency());
         assertNull(dispute.getDeadlineAt());
         WebhookEvent pending = handler.handle("{\"id\":\"e\",\"type\":\"dispute.accept_pending\",\"source\":\"dispute\",\"data\":{\"dispute_case_id\":\"d1\",\"submission_id\":\"s1\",\"submission_type\":\"accept\",\"submission_status\":\"pending\",\"normalized_case_status\":\"open\"}}");

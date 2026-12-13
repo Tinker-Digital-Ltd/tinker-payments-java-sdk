@@ -22,6 +22,8 @@ public final class RefundCapability {
     public String partialExecution;
     @JsonProperty("unavailable_reason")
     public String unavailableReason;
+    @JsonProperty("amount_decimals")
+    public Integer amountDecimals;
 
     public RefundCapability() {}
 
@@ -40,4 +42,6 @@ public final class RefundCapability {
     public String getPartialExecution() { return partialExecution; }
 
     public String getUnavailableReason() { return unavailableReason; }
+
+    public Integer getAmountDecimals() { return amountDecimals; }
 }

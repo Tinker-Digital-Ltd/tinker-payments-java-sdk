@@ -20,7 +20,7 @@ boolean customerRefunded = currentRefund.status == RefundStatus.REFUNDED;
 RefundHistory history = client.transactions().refunds("payment-id");
 ```
 
-A returned request usually has `pending_review` status. Only `refunded` confirms a completed refund. Approved, processing and failed requests can still hold funds while the platform reviews or reconciles them. Unsupported automatic provider execution can use the existing manual refund workflow; the capability describes the execution mode.
+A returned request usually has `pending_review` status. Only `refunded` confirms a completed refund. Approved, processing and failed requests can still hold funds while the platform reviews or reconciles them. Unsupported automatic provider execution can use the existing manual refund workflow; the capability describes the execution mode, and `amountDecimals` how many decimals a refund amount may have.
 
 ## Withdraw your merchant balance
 
