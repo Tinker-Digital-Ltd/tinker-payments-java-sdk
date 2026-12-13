@@ -34,6 +34,9 @@ public class HttpResponse {
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> getJson() {
+        if (body.isBlank()) {
+            return new java.util.HashMap<>();
+        }
         try {
             return (Map<String, Object>) objectMapper.readValue(body, Map.class);
         } catch (IOException e) {

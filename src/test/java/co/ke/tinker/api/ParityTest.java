@@ -2,6 +2,10 @@ package co.ke.tinker.api;
 
 import co.ke.tinker.model.lifecycle.RefundCapability;
 import co.ke.tinker.Payments;
+import co.ke.tinker.exception.AuthenticationException;
+import co.ke.tinker.exception.InvalidPayloadException;
+import co.ke.tinker.exception.NetworkException;
+import co.ke.tinker.model.Transaction;
 import co.ke.tinker.model.dto.CreateSubscriptionRequestDto;
 import co.ke.tinker.model.dto.InitiatePaymentRequestDto;
 import co.ke.tinker.model.dto.ManagedCheckout;
@@ -28,6 +32,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ParityTest {
     private HttpServer server;
+    private int status = 200;
+    private String reply = "{\"success\":true,\"data\":{\"ok\":true}}";
+    private int authStatus = 200;
+    private String authReply = "{\"token\":\"token\",\"expires_in\":3600}";
     private Payments client;
     private final ObjectMapper mapper = new ObjectMapper();
     private final List<String> authContentTypes = new ArrayList<>();
@@ -45,15 +53,16 @@ class ParityTest {
             if (exchange.getRequestURI().getPath().endsWith("/auth/token")) {
                 authContentTypes.add(exchange.getRequestHeaders().getFirst("Content-Type"));
                 authBodies.add(body);
-                response = "{\"token\":\"token\",\"expires_in\":3600}";
+                response = authReply;
             } else {
                 paths.add(exchange.getRequestURI().getRawPath());
                 headers.add(exchange.getRequestHeaders());
                 bodies.add(body.isEmpty() ? null : mapper.readValue(body, Map.class));
-                response = "{\"success\":true,\"data\":{\"ok\":true}}";
+                response = reply;
             }
             byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
-            exchange.sendResponseHeaders(200, bytes.length);
+            int code = exchange.getRequestURI().getPath().endsWith("/auth/token") ? authStatus : status;
+            exchange.sendResponseHeaders(code, bytes.length == 0 ? -1 : bytes.length);
             exchange.getResponseBody().write(bytes);
             exchange.close();
         });
@@ -71,6 +80,47 @@ class ParityTest {
     }
 
     @Test
+    void initiateStillProcessingExposesOperation() {
+        InitiatePaymentRequestDto request = new InitiatePaymentRequestDto(1.0, "KES", "m1", "https://e.com");
+        assertNull(client.transactions().initiate(request).getOperationId());
+        status = 202;
+        reply = "{\"success\":true,\"data\":{\"operation_id\":\"op1\",\"execution_status\":\"executing\",\"retry_allowed\":false}}";
+        Transaction pending = client.transactions().initiate(request, "key");
+        assertEquals("op1", pending.getOperationId());
+        assertEquals("executing", pending.getExecutionStatus());
+        assertNull(pending.getInitiationData());
+    }
+
+    @Test
+    void nonJsonSuccessResponseIsAnInvalidPayload() {
+        status = 204;
+        reply = "";
+        assertDoesNotThrow(() -> client.metrics().get());
+        status = 200;
+        reply = "<html>";
+        assertThrows(InvalidPayloadException.class, () -> client.metrics().get());
+    }
+
+    @Test
+    void nonJsonTokenResponseIsAnInvalidPayload() {
+        authReply = "<html>";
+        assertThrows(InvalidPayloadException.class, () -> client.metrics().get());
+    }
+
+    @Test
+    void tokenFailuresCarryStatusAndErrorCode() {
+        authStatus = 401;
+        authReply = "{\"success\":false,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"bad\"}}";
+        AuthenticationException rejected = assertThrows(AuthenticationException.class, () -> client.metrics().get());
+        assertEquals(401, rejected.getHttpStatus());
+        assertEquals("UNAUTHORIZED", rejected.getErrorCode());
+        authStatus = 502;
+        authReply = "<html>";
+        NetworkException gateway = assertThrows(NetworkException.class, () -> client.metrics().get());
+        assertEquals(502, gateway.getHttpStatus());
+    }
+
+    @Test
     void authTokenIsSentAsForm() {
         client.metrics().get();
         assertEquals(1, authContentTypes.size());
@@ -85,7 +135,7 @@ class ParityTest {
         assertEquals("key-1", headers.get(0).getFirst("Idempotency-Key"));
         client.transactions().initiate(request);
         assertNull(headers.get(1).getFirst("Idempotency-Key"));
-        assertThrows(IllegalArgumentException.class, () -> client.transactions().initiate(request, " "));
+        assertThrows(InvalidPayloadException.class, () -> client.transactions().initiate(request, " "));
     }
 
     @Test

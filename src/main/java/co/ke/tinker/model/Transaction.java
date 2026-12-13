@@ -10,11 +10,15 @@ import java.util.Map;
 public class Transaction {
     private final PaymentStatus status;
     private final String statusValue;
+    private final String operationId;
+    private final String executionStatus;
     private final InitiationDataDto initiationData;
     private final QueryDataDto queryData;
     private final CallbackDataDto callbackData;
 
     public Transaction(Map<String, Object> data) {
+        this.operationId = (String) data.get("operation_id");
+        this.executionStatus = (String) data.get("execution_status");
         if ((data.containsKey("paymentReference") || data.containsKey("payment_reference")) && !data.containsKey("id")) {
             this.initiationData = new InitiationDataDto(data);
             this.queryData = null;
@@ -42,6 +46,14 @@ public class Transaction {
 
     public String getStatusValue() {
         return statusValue;
+    }
+
+    public String getOperationId() {
+        return operationId;
+    }
+
+    public String getExecutionStatus() {
+        return executionStatus;
     }
 
     public InitiationDataDto getInitiationData() {

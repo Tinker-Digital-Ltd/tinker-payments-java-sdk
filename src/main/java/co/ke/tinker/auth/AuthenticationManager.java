@@ -3,6 +3,7 @@ package co.ke.tinker.auth;
 import co.ke.tinker.config.Configuration;
 import co.ke.tinker.exception.AuthenticationException;
 import co.ke.tinker.exception.ExceptionCode;
+import co.ke.tinker.exception.InvalidPayloadException;
 import co.ke.tinker.exception.NetworkException;
 import co.ke.tinker.http.HttpClient;
 import co.ke.tinker.http.HttpResponse;
@@ -55,11 +56,23 @@ public class AuthenticationManager {
 
             String body = "credentials=" + java.net.URLEncoder.encode(encodedCredentials, StandardCharsets.UTF_8);
             HttpResponse response = httpClient.post(config.getAuthUrl(), headers, body);
-            Map<String, Object> result = response.getJson();
+            Map<String, Object> result;
+            try {
+                if (response.getStatusCode() >= 400 && response.getBody().isBlank()) {
+                    throw new InvalidPayloadException("Empty response body");
+                }
+                result = response.getJson();
+            } catch (InvalidPayloadException e) {
+                if (response.getStatusCode() < 400) throw e;
+                throw new NetworkException("Failed to authenticate: " + e.getMessage(), ExceptionCode.AUTHENTICATION_ERROR, e, response.getStatusCode());
+            }
             Map<String, Object> authData = extractAuthData(result);
 
-            if (response.getStatusCode() >= 400) {
-                throw new AuthenticationException(extractErrorMessage(result), ExceptionCode.AUTHENTICATION_ERROR);
+            if (response.getStatusCode() >= 400 || (result != null && Boolean.FALSE.equals(result.get("success")))) {
+                Object error = result == null ? null : result.get("error");
+                Object errorCode = error instanceof Map ? ((Map<?, ?>) error).get("code") : null;
+                throw new AuthenticationException(extractErrorMessage(result), ExceptionCode.AUTHENTICATION_ERROR,
+                        response.getStatusCode(), errorCode instanceof String ? (String) errorCode : null);
             }
 
             if (!authData.containsKey("token") || authData.get("token") == null) {
@@ -72,7 +85,7 @@ public class AuthenticationManager {
             this.expiresAt = (System.currentTimeMillis() / 1000) + expiresIn;
 
             return this.token;
-        } catch (AuthenticationException | NetworkException e) {
+        } catch (AuthenticationException | NetworkException | InvalidPayloadException e) {
             throw e;
         } catch (Exception e) {
             throw new NetworkException("Failed to authenticate: " + e.getMessage(), ExceptionCode.AUTHENTICATION_ERROR, e);
@@ -84,10 +97,6 @@ public class AuthenticationManager {
         if (result != null && result.containsKey("success")) {
             Object metaObj = result.get("meta");
             this.lastMeta = new ApiMeta(metaObj instanceof Map ? (Map<String, Object>) metaObj : null);
-
-            if (Boolean.FALSE.equals(result.get("success"))) {
-                throw new AuthenticationException(extractErrorMessage(result), ExceptionCode.AUTHENTICATION_ERROR);
-            }
 
             Object dataObj = result.get("data");
             return dataObj instanceof Map ? (Map<String, Object>) dataObj : new HashMap<>();

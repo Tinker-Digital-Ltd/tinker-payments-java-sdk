@@ -5,6 +5,7 @@ import java.util.Map;
 
 public class ApiException extends RuntimeException {
     private final Map<String, Object> details;
+    private final Map<String, Object> errorDetails;
     private final int code;
     private final Integer httpStatus;
     private final String errorCode;
@@ -21,12 +22,13 @@ public class ApiException extends RuntimeException {
         this(message, code, null, null, null);
     }
 
+    @SuppressWarnings("unchecked")
     public ApiException(String message, int code, Integer httpStatus, Map<String, Object> details,
                         Map<String, List<String>> headers) {
         super(message);
-        this.details = details;
         this.code = code;
         this.httpStatus = httpStatus;
+        this.details = details;
         Object error = details == null ? null : details.get("error");
         Map<?, ?> fields = error instanceof Map ? (Map<?, ?>) error : Map.of();
         this.errorCode = stringField(fields, "code");
@@ -35,6 +37,7 @@ public class ApiException extends RuntimeException {
         this.requestId = bodyRequestId == null || bodyRequestId.isEmpty() ? header(headers, "X-Request-ID") : bodyRequestId;
         this.retryAfter = header(headers, "Retry-After");
         this.outcome = stringField(fields, "outcome");
+        this.errorDetails = fields.get("details") instanceof Map ? (Map<String, Object>) fields.get("details") : Map.of();
     }
 
     private static String stringField(Map<?, ?> fields, String name) {
@@ -53,6 +56,7 @@ public class ApiException extends RuntimeException {
     }
 
     public Map<String, Object> getDetails() { return details; }
+    public Map<String, Object> getErrorDetails() { return errorDetails; }
     public int getCode() { return code; }
     public Integer getHttpStatus() { return httpStatus; }
     public String getErrorCode() { return errorCode; }

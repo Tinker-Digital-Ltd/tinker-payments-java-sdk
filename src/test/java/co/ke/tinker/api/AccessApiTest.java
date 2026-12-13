@@ -177,10 +177,10 @@ class AccessApiTest {
     @Test
     void initiateRequestCarriesProductFields() {
         Map<String, Object> map = new InitiatePaymentRequestDto(10.0, "KES", "mpesa", "R1", "https://x.test", null, null, null, null, null, null, null, "p1", "c1", "default").toMap();
-        assertEquals("p1", map.get("productId"));
-        assertEquals("c1", map.get("externalCustomerId"));
-        assertEquals("default", map.get("presentedOfferingId"));
-        assertFalse(new InitiatePaymentRequestDto(10.0, "KES", "mpesa", "R1", "https://x.test").toMap().containsKey("productId"));
+        assertEquals("p1", map.get("product_id"));
+        assertEquals("c1", map.get("external_customer_id"));
+        assertEquals("default", map.get("presented_offering_id"));
+        assertFalse(new InitiatePaymentRequestDto(10.0, "KES", "mpesa", "R1", "https://x.test").toMap().containsKey("product_id"));
     }
 
     @Test

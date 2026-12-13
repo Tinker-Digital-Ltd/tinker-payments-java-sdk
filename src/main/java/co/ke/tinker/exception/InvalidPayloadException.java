@@ -1,6 +1,6 @@
 package co.ke.tinker.exception;
 
-public class InvalidPayloadException extends RuntimeException {
+public class InvalidPayloadException extends IllegalArgumentException {
     private final int code;
 
     public InvalidPayloadException(String message) {

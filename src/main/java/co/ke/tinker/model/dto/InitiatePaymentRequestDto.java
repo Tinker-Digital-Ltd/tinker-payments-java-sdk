@@ -110,13 +110,13 @@ public class InitiatePaymentRequestDto {
             payload.put("paymentMethod", paymentMethod);
         }
         if (productId != null) {
-            payload.put("productId", productId);
+            payload.put("product_id", productId);
         }
         if (externalCustomerId != null) {
-            payload.put("externalCustomerId", externalCustomerId);
+            payload.put("external_customer_id", externalCustomerId);
         }
         if (presentedOfferingId != null) {
-            payload.put("presentedOfferingId", presentedOfferingId);
+            payload.put("presented_offering_id", presentedOfferingId);
         }
 
         return payload;

@@ -24,8 +24,8 @@ final class LifecycleCodec {
     static String payment(String id) { return "merchant/payment/" + encode(id); }
     static Map<String, String> headers(String key) {
         String normalized = key == null ? "" : key.strip();
-        if (normalized.isEmpty() || normalized.getBytes(StandardCharsets.UTF_8).length > 255) {
-            throw new IllegalArgumentException("Idempotency-Key must contain 1 to 255 UTF-8 bytes");
+        if (normalized.isEmpty() || normalized.getBytes(StandardCharsets.UTF_8).length > 255 || normalized.contains("\r") || normalized.contains("\n")) {
+            throw new co.ke.tinker.exception.InvalidPayloadException("Idempotency-Key must contain 1 to 255 UTF-8 bytes");
         }
         return Map.of("Idempotency-Key", normalized);
     }

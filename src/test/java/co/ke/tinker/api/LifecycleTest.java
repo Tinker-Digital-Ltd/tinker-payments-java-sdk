@@ -48,6 +48,7 @@ class LifecycleTest {
                 assertEquals(row.get("status").asInt(), error.getHttpStatus());
                 assertEquals(row.at("/response/error/code").asText(), error.getErrorCode());
                 assertJson(row.get("response"), mapper.valueToTree(error.getDetails()));
+                assertJson(row.get("response").path("error").has("details") ? row.get("response").path("error").get("details") : mapper.createObjectNode(), mapper.valueToTree(error.getErrorDetails()));
             }
         } finally { server.stop(0); }
     }

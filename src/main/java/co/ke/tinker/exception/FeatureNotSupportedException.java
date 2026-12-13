@@ -13,9 +13,7 @@ public class FeatureNotSupportedException extends ApiException {
     public FeatureNotSupportedException(String message, int code, Integer httpStatus, Map<String, Object> details,
                                         Map<String, List<String>> headers) {
         super(message, code, httpStatus, details, headers);
-        Object error = details == null ? null : details.get("error");
-        Object info = error instanceof Map ? ((Map<?, ?>) error).get("details") : null;
-        Map<?, ?> fields = info instanceof Map ? (Map<?, ?>) info : Map.of();
+        Map<?, ?> fields = getErrorDetails();
         this.gateway = fields.get("gateway") instanceof String ? (String) fields.get("gateway") : null;
         this.feature = fields.get("feature") instanceof String ? (String) fields.get("feature") : null;
         Object alts = fields.get("alternatives");

@@ -280,7 +280,7 @@ After verification, acknowledge `setup.webhook_test` (`source: onboarding`) with
 
 ## Errors and response metadata
 
-API errors retain `getHttpStatus()`, `getErrorCode()`, `getProviderCode()`, `getRequestId()`, `getRetryAfter()`, `getOutcome()` and `getDetails()`. Request IDs prefer the response body over `X-Request-ID`; `Retry-After` remains its original string. Non-JSON HTTP failures retain status/headers and an uncertain outcome. Only an explicit `not_applied` outcome confirms no mutation. `details` retains the full error envelope. Managers expose `getLastMeta()`; `client.getLastAuthMeta()` exposes authentication response metadata.
+API errors retain `getHttpStatus()`, `getErrorCode()`, `getProviderCode()`, `getRequestId()`, `getRetryAfter()`, `getOutcome()` and `getErrorDetails()` (the API's `error.details`). Request IDs prefer the response body over `X-Request-ID`; `Retry-After` remains its original string. Non-JSON HTTP failures retain status/headers and an uncertain outcome. Only an explicit `not_applied` outcome confirms no mutation. `getDetails()` (deprecated) is the full error envelope. Token failures carry the status and error code; a non-JSON success response throws `InvalidPayloadException`. Managers expose `getLastMeta()`; `client.getLastAuthMeta()` exposes authentication response metadata.
 
 ```java
 import co.ke.tinker.exception.ApiException;
