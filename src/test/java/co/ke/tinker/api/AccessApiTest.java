@@ -77,6 +77,8 @@ class AccessApiTest {
         expect("POST", "merchant/customers/c1/entitlements/pro/promotional", Map.of("duration", "P7D"));
         client.customers().grantPromotionalEntitlement("c1", "pro", PromotionalGrant.endingAt("2030-01-01T00:00:00Z"));
         expect("POST", "merchant/customers/c1/entitlements/pro/promotional", Map.of("end_time", "2030-01-01T00:00:00Z"));
+        client.customers().grantPromotionalEntitlement("c1", "pro", PromotionalGrant.untilRevoked());
+        expect("POST", "merchant/customers/c1/entitlements/pro/promotional", Map.of("lifetime", true));
         client.customers().revokePromotionalEntitlements("c1", "pro");
         expect("POST", "merchant/customers/c1/entitlements/pro/revoke_promotionals", null);
         client.customers().alias("c1", "$anonymous:9");

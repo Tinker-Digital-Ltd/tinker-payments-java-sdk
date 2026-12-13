@@ -14,7 +14,14 @@ public class ProductManager extends BaseManager {
     }
 
     public List<Map<String, Object>> list() {
-        return requestList(Endpoints.PRODUCTS_PATH);
+        return list(null, null);
+    }
+
+    public List<Map<String, Object>> list(Integer limit, String type) {
+        StringBuilder query = new StringBuilder();
+        appendParam(query, "limit", limit);
+        appendParam(query, "type", type);
+        return requestList(Endpoints.PRODUCTS_PATH + (query.length() > 0 ? "?" + query : ""));
     }
 
     public Map<String, Object> create(Map<String, Object> request) {

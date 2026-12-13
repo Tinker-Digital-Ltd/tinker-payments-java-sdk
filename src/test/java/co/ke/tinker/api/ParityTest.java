@@ -41,6 +41,7 @@ class ParityTest {
     private final List<String> authContentTypes = new ArrayList<>();
     private final List<String> authBodies = new ArrayList<>();
     private final List<String> paths = new ArrayList<>();
+    private final List<String> queries = new ArrayList<>();
     private final List<Headers> headers = new ArrayList<>();
     private final List<Map<?, ?>> bodies = new ArrayList<>();
 
@@ -56,6 +57,7 @@ class ParityTest {
                 response = authReply;
             } else {
                 paths.add(exchange.getRequestURI().getRawPath());
+                queries.add(exchange.getRequestURI().getRawQuery());
                 headers.add(exchange.getRequestHeaders());
                 bodies.add(body.isEmpty() ? null : mapper.readValue(body, Map.class));
                 response = reply;
@@ -89,6 +91,16 @@ class ParityTest {
         assertEquals("op1", pending.getOperationId());
         assertEquals("executing", pending.getExecutionStatus());
         assertNull(pending.getInitiationData());
+    }
+
+    @Test
+    void listsSendOptionalFilters() {
+        reply = "{\"success\":true,\"data\":[]}";
+        client.subscriptions().list(null, null);
+        client.subscriptions().list(null, null, 5, "past_due");
+        client.products().list();
+        client.products().list(500, "one_time");
+        assertEquals(java.util.Arrays.asList(null, "limit=5&status=past_due", null, "limit=500&type=one_time"), queries);
     }
 
     @Test

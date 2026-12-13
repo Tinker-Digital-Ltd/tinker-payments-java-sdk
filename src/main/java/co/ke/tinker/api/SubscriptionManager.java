@@ -54,8 +54,12 @@ public class SubscriptionManager extends BaseManager {
         return request("POST", Endpoints.SUBSCRIPTION_BASE_PATH, request.toMap());
     }
 
-    @SuppressWarnings("unchecked")
     public List<Map<String, Object>> list(String planId, String externalCustomerId) {
+        return list(planId, externalCustomerId, null, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> list(String planId, String externalCustomerId, Integer limit, String status) {
         String endpoint = Endpoints.SUBSCRIPTION_BASE_PATH;
         StringBuilder query = new StringBuilder();
         if (planId != null && !planId.trim().isEmpty()) {
@@ -67,6 +71,8 @@ public class SubscriptionManager extends BaseManager {
             }
             query.append("external_customer_id=").append(URLEncoder.encode(externalCustomerId, StandardCharsets.UTF_8));
         }
+        appendParam(query, "limit", limit);
+        appendParam(query, "status", status);
         if (query.length() > 0) {
             endpoint += "?" + query;
         }

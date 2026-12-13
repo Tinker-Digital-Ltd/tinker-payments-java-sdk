@@ -133,7 +133,7 @@ subscriptions.listPlans();
 var subscription = subscriptions.create(new CreateSubscriptionRequestDto(
         (String) plan.get("id"), "stripe",
         new SubscriptionCustomerDto("cust_123", "Jane Doe", "customer@example.com", null, null)));
-subscriptions.list("plan_123", "cust_123"); // both may be null
+subscriptions.list("plan_123", "cust_123", 100, "active"); // all may be null; the last two may be omitted
 subscriptions.updatePlan("plan_123", new CreateSubscriptionPlanRequestDto("Pro", 10, "EUR", List.of("monthly")));
 subscriptions.deletePlan("plan_123");
 subscriptions.listInvoices("sub_123", 1, 25); // any argument may be null
@@ -248,7 +248,7 @@ Catalogue and reporting:
 ```java
 var pro = client.entitlements().create(Map.of("identifier", "pro", "display_name", "Pro"));
 client.entitlements().attachProducts((String) pro.get("id"), List.of(productId)); // also detachProducts, list, get, update, delete
-client.products().create(Map.of("name", "Credit pack", "price", 5, "currency", "USD", "access_period", "P30D")); // list, get, update
+client.products().create(Map.of("name", "Credit pack", "price", 5, "currency", "USD", "access_period", "P30D")); // list (optionally limit, type), get, update
 client.offerings().create(Map.of("identifier", "default", "is_current", true, "packages", List.of(Map.of("identifier", "monthly", "product_id", productId)))); // list, get, update, delete
 client.experiments().create(Map.of("name", "Price test", "control_offering_id", a, "treatment_offering_id", b)); // list, get, stop; control_offering_id and treatment_offering_id are null once an offering is deleted, so read control_offering_identifier and treatment_offering_identifier; result variants carry revenue_by_currency (currency, revenue, purchases)
 client.integrations().put("slack", Map.of("secret", webhookUrl, "enabled", true)); // list, delete, test (kind: slack, segment, mixpanel)
